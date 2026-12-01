@@ -4,12 +4,14 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).parent / ".env")
 
-TRAFIKLAB_RESROBOT_KEY = os.getenv("TRAFIKLAB_RESROBOT_KEY", "")
-TRAFIKLAB_STOPS_KEY = os.getenv("TRAFIKLAB_STOPS_KEY", "")
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
-FLASK_SECRET_KEY = os.getenv(
-    "FLASK_SECRET_KEY", "dev-secret-key-change-in-production")
-GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "")
+TRAFIKLAB_RESROBOT_KEY = os.getenv("TRAFIKLAB_RESROBOT_KEY", "").strip()
+TRAFIKLAB_STOPS_KEY = os.getenv("TRAFIKLAB_STOPS_KEY", "").strip()
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
+FLASK_SECRET_KEY = (
+    os.getenv("FLASK_SECRET_KEY", "").strip()
+    or "dev-secret-key-change-in-production"
+)
+GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "").strip()
 
 _API_KEY_REGISTRY = [
     {
@@ -58,3 +60,13 @@ def get_all_key_statuses():
             }
         )
     return statuses
+
+
+def is_zero_key_mode():
+    """Return True when no external API keys are configured."""
+    return all(not entry["value"] for entry in _API_KEY_REGISTRY)
+
+
+def get_geocoder_provider():
+    """Return the active geocoder provider name."""
+    return "google" if GOOGLE_MAPS_API_KEY else "nominatim"

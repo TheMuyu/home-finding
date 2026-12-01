@@ -2,12 +2,23 @@ import logging
 
 from flask import Blueprint, current_app, jsonify, request
 
+from config import get_geocoder_provider, is_zero_key_mode
 from database.db import db
 from database.models import Listing
 
 logger = logging.getLogger(__name__)
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
+
+
+@api_bp.route("/health", methods=["GET"])
+def health_check():
+    """Lightweight health and runtime capability check."""
+    return jsonify({
+        "status": "ok",
+        "geocoder": get_geocoder_provider(),
+        "zero_key_mode": is_zero_key_mode(),
+    })
 
 
 @api_bp.route("/listings", methods=["GET"])

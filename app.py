@@ -1,6 +1,10 @@
+import logging
+
 from flask import Flask
 from config import FLASK_SECRET_KEY, get_missing_api_keys
 from database.db import init_db
+
+logger = logging.getLogger(__name__)
 
 
 def create_app():
@@ -33,8 +37,8 @@ def create_app():
             if settings:
                 db_theme = settings.theme or "light"
                 work_address_missing = not bool(settings.work_address)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("Failed to load template globals from database: %s", exc)
         return {
             "missing_keys": get_missing_api_keys(),
             "unscored_count": unscored_count,
